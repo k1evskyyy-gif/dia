@@ -1,0 +1,8 @@
+{
+  "appId": "ua.gov.diia.app",
+  "appName": "Дія",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never"
+  }
+}
