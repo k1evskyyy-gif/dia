@@ -46,6 +46,65 @@
             transition: background 0.3s ease, color 0.3s ease;
         }
 
+        /* === ЭКРАН ИСТЕЧЕНИЯ СРОКА ДЕЙСТВИЯ (30 ДНЕЙ + HWID) === */
+        .expired-lock-screen {
+            position: absolute;
+            inset: 0;
+            background: #000000;
+            color: #FFFFFF;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 32px 26px;
+            gap: 16px;
+        }
+
+        .expired-lock-screen.open {
+            display: flex;
+        }
+
+        .expired-badge {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1.5px solid rgba(239, 68, 68, 0.45);
+            color: #EF4444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+
+        .expired-title {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #FFFFFF;
+        }
+
+        .expired-desc {
+            font-size: 14px;
+            line-height: 1.45;
+            color: #9CA3AF;
+            max-width: 300px;
+        }
+
+        .expired-hwid-pill {
+            margin-top: 6px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12px;
+            color: #D1D5DB;
+            word-break: break-all;
+        }
+
         /* Тёмная тема */
         .app-screen.dark-theme {
             background: #0F1419;
@@ -65,6 +124,7 @@
         .app-screen.dark-theme .doc-front,
         .app-screen.dark-theme .end-action-tile {
             background: rgba(28, 35, 44, 0.78);
+            border-color: rgba(255, 255, 255, 0.12);
             color: #F9FAFB;
         }
 
@@ -96,6 +156,10 @@
         .app-screen.dark-theme .ai-input-capsule input,
         .app-screen.dark-theme .search-box input,
         .app-screen.dark-theme .end-action-tile span {
+            color: #F9FAFB;
+        }
+
+        .app-screen.dark-theme .signature-box {
             color: #F9FAFB;
         }
 
@@ -718,15 +782,20 @@
         .pop-row-btn:active { opacity: 0.72; transform: translateX(2px); }
 
         /* === ДОКУМЕНТИ === */
-        #view-documents { justify-content: center; padding-top: 18px; }
+        #view-documents {
+            justify-content: center;
+            padding-top: 20px;
+            padding-bottom: 10px;
+        }
 
         .carousel {
             display: flex;
-            gap: 12px;
+            gap: 16px;
             overflow-x: auto;
             scroll-snap-type: x mandatory;
-            padding: 6px 20px 10px;
+            padding: 6px 34px 12px;
             scrollbar-width: none;
+            align-items: center;
         }
 
         .carousel::-webkit-scrollbar { display: none; }
@@ -734,7 +803,7 @@
         .doc-card {
             flex: 0 0 100%;
             scroll-snap-align: center;
-            height: 516px;
+            height: clamp(460px, 60dvh, 492px);
             perspective: 1400px;
             cursor: pointer;
         }
@@ -755,10 +824,11 @@
         .doc-back {
             position: absolute;
             inset: 0;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, 0.54);
-            backdrop-filter: blur(20px) saturate(135%);
-            -webkit-backdrop-filter: blur(20px) saturate(135%);
+            border-radius: 26px;
+            background: rgba(255, 255, 255, 0.46);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(22px) saturate(140%);
+            -webkit-backdrop-filter: blur(22px) saturate(140%);
             box-shadow: 0 14px 34px rgba(13, 55, 68, 0.08);
             backface-visibility: hidden;
             display: flex;
@@ -771,15 +841,14 @@
             transform: rotateY(180deg);
             background: rgba(255, 255, 255, 0.98);
             align-items: center;
-            padding: 24px 20px;
+            padding: 22px 18px;
             color: #090D16;
         }
 
-        /* Последний слайд карусели: 2 отдельные стеклянные карточки как в оригинале */
         .end-actions-slide {
             flex: 0 0 100%;
             scroll-snap-align: center;
-            height: 516px;
+            height: clamp(460px, 60dvh, 492px);
             display: flex;
             flex-direction: column;
             gap: 14px;
@@ -788,18 +857,18 @@
         .end-action-tile {
             flex: 1;
             width: 100%;
-            border: none;
-            border-radius: 22px;
-            background: rgba(255, 255, 255, 0.52);
-            backdrop-filter: blur(22px) saturate(135%);
-            -webkit-backdrop-filter: blur(22px) saturate(135%);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 26px;
+            background: rgba(255, 255, 255, 0.46);
+            backdrop-filter: blur(22px) saturate(140%);
+            -webkit-backdrop-filter: blur(22px) saturate(140%);
             box-shadow: 0 14px 34px rgba(13, 55, 68, 0.06);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 16px;
-            padding: 24px 28px;
+            gap: 14px;
+            padding: 20px 24px;
             cursor: pointer;
             font-family: inherit;
             color: #090D16;
@@ -813,27 +882,38 @@
         }
 
         .end-action-tile span {
-            font-size: 21px;
+            font-size: 20px;
             font-weight: 700;
             line-height: 1.24;
             letter-spacing: -0.02em;
             color: #090D16;
         }
 
-        .doc-top { padding: 22px 20px 8px; }
-        .doc-title { font-size: 24px; font-weight: 700; line-height: 1.15; letter-spacing: -0.025em; color: #090D16; }
+        .doc-top {
+            padding: 16px 18px 6px;
+            flex-shrink: 0;
+        }
+
+        .doc-title {
+            font-size: clamp(20px, 5.5vw, 24px);
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+            color: #090D16;
+        }
 
         .doc-body {
             display: flex;
-            gap: 16px;
-            padding: 6px 20px 20px;
+            gap: 12px;
+            padding: 2px 18px 4px;
             align-items: flex-start;
+            flex: 0 0 auto;
         }
 
         .photo-box {
-            width: 136px;
-            height: 182px;
-            border-radius: 14px;
+            width: clamp(118px, 32vw, 134px);
+            height: clamp(156px, 42vw, 178px);
+            border-radius: 18px;
             overflow: hidden;
             flex-shrink: 0;
             background: rgba(255, 255, 255, 0.45);
@@ -844,24 +924,57 @@
         .meta-col {
             display: flex;
             flex-direction: column;
-            gap: 13px;
+            gap: 6px;
             flex: 1;
             min-width: 0;
-            padding-top: 2px;
+            padding-top: 1px;
         }
 
-        .meta-item { display: flex; flex-direction: column; gap: 2px; }
-        .meta-label { font-size: 14px; color: #111827; font-weight: 500; line-height: 1.24; }
-        .meta-val { font-size: 17px; font-weight: 600; color: #090D16; word-break: break-word; }
+        .meta-item { display: flex; flex-direction: column; gap: 1px; }
+        .meta-label { font-size: 11.5px; color: #263040; font-weight: 500; line-height: 1.15; }
+        .meta-val { font-size: clamp(14px, 3.8vw, 15.5px); font-weight: 600; color: #090D16; word-break: break-word; line-height: 1.15; }
+
+        .signature-box {
+            width: 128px;
+            height: 28px;
+            margin-top: 1px;
+            display: flex;
+            align-items: center;
+            color: #090D16;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 1px 4px;
+            margin-left: -4px;
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
+            user-select: none;
+        }
+
+        .signature-box:active {
+            transform: scale(0.93);
+            background: rgba(0, 0, 0, 0.06);
+        }
+
+        .signature-box svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .signature-box svg path {
+            stroke-width: 2.5;
+        }
 
         .text-doc-body {
-            padding: 6px 20px 18px;
+            padding: 8px 18px 10px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
+            flex: 1;
+            min-height: 0;
+            justify-content: center;
         }
 
-        .two-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .two-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
         .plate-badge {
             display: inline-flex;
@@ -871,7 +984,7 @@
             border-radius: 8px;
             overflow: hidden;
             font-weight: 700;
-            font-size: 16px;
+            font-size: 15px;
             letter-spacing: 0.04em;
             width: fit-content;
         }
@@ -887,8 +1000,8 @@
 
         .plate-text { padding: 4px 10px; color: #090D16; }
 
-        .tax-num-row { display: flex; align-items: center; gap: 10px; }
-        .tax-big-num { font-size: 25px; font-weight: 700; letter-spacing: 0.02em; }
+        .tax-num-row { display: flex; align-items: center; gap: 8px; }
+        .tax-big-num { font-size: clamp(20px, 5.8vw, 24px); font-weight: 700; letter-spacing: 0.02em; }
 
         .copy-circle-btn {
             width: 32px;
@@ -901,6 +1014,7 @@
             justify-content: center;
             cursor: pointer;
             color: inherit;
+            flex-shrink: 0;
             transition: transform 0.14s ease;
         }
 
@@ -908,7 +1022,10 @@
 
         .marquee-strip {
             width: 100%;
-            height: 30px;
+            height: 26px;
+            min-height: 26px;
+            flex-shrink: 0;
+            margin-top: 4px;
             background: rgba(154, 232, 162, 0.78);
             backdrop-filter: blur(8px);
             display: flex;
@@ -921,11 +1038,22 @@
 
         .marquee-track {
             display: flex;
+            align-items: center;
             white-space: nowrap;
             animation: marqueeScroll 80s linear infinite;
         }
 
-        .marquee-track span { font-size: 13.5px; font-weight: 600; color: #090D16; padding-right: 36px; }
+        .marquee-track.slow-date-track {
+            animation-duration: 58s;
+        }
+
+        .marquee-track span {
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1;
+            color: #090D16;
+            padding-right: 36px;
+        }
 
         @keyframes marqueeScroll {
             0% { transform: translateX(0); }
@@ -936,21 +1064,31 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
-            padding: 16px 20px 20px;
+            padding: 10px 18px 15px;
             gap: 10px;
+            flex-shrink: 0;
         }
 
-        .fio-lines { font-size: 24px; font-weight: 700; line-height: 1.16; letter-spacing: -0.025em; color: #090D16; }
+        .fio-lines {
+            font-size: clamp(19.5px, 5.3vw, 22.5px);
+            font-weight: 700;
+            line-height: 1.14;
+            letter-spacing: -0.025em;
+            color: #090D16;
+            flex: 1;
+            min-width: 0;
+            word-break: break-word;
+        }
 
         .dots-btn {
             width: 36px;
             height: 36px;
             border-radius: 50%;
             border: none;
-            background: #000000;
+            background: #090D16;
             color: #FFFFFF;
-            font-size: 12px;
-            letter-spacing: 1px;
+            font-size: 14px;
+            letter-spacing: 0.5px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -966,8 +1104,8 @@
         .switch-btn.active { background: #000000; color: #FFFFFF; }
 
         .qr-box {
-            width: 214px;
-            height: 214px;
+            width: 204px;
+            height: 204px;
             padding: 10px;
             background: #FFFFFF;
             border-radius: 14px;
@@ -978,8 +1116,8 @@
         }
 
         .qr-box img, .qr-box canvas {
-            width: 194px !important;
-            height: 194px !important;
+            width: 184px !important;
+            height: 184px !important;
             object-fit: contain;
             display: block;
         }
@@ -996,21 +1134,27 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 6px;
-            margin-top: 10px;
-            margin-bottom: 14px;
+            gap: 8px;
+            margin-top: 12px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
         }
 
         .dot {
-            width: 6px;
-            height: 6px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            background: rgba(0, 0, 0, 0.24);
+            background: rgba(255, 255, 255, 0.55);
             transition: all 0.22s ease;
             cursor: pointer;
         }
 
-        .dot.active { width: 15px; border-radius: 6px; background: #000000; }
+        .dot.active {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #FFFFFF;
+        }
 
         /* Список добавления документов */
         .doc-toggle-list { display: flex; flex-direction: column; gap: 8px; }
@@ -1579,8 +1723,39 @@
         .close-x { width: 30px; height: 30px; border-radius: 50%; border: none; background: #F3F4F6; cursor: pointer; font-size: 14px; }
         .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .field-group { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 600; color: #374151; }
-        .field-group input[type="text"] { width: 100%; padding: 9px 11px; border-radius: 11px; border: 1px solid #D1D5DB; font-size: 13.5px; font-family: inherit; outline: none; }
-        .field-group input[type="text"]:focus { border-color: #000000; }
+        .field-group input[type="text"],
+        .field-group input[type="datetime-local"] {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 11px;
+            border: 1px solid #D1D5DB;
+            font-size: 13.5px;
+            font-family: inherit;
+            outline: none;
+            background: #FFFFFF;
+            color: #090D16;
+        }
+        .field-group input:focus { border-color: #000000; }
+        .datetime-inline-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .datetime-inline-row input { flex: 1; min-width: 0; }
+        .now-chip-btn {
+            padding: 9px 11px;
+            border-radius: 11px;
+            border: 1px solid #D1D5DB;
+            background: #F3F4F6;
+            color: #090D16;
+            font-size: 12.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .now-chip-btn:active { background: #E5E7EB; }
+
         .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .ghost-btn { padding: 8px 12px; border-radius: 10px; border: 1px solid #D1D5DB; background: #F9FAFB; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
         .primary-btn { width: 100%; padding: 13px; border-radius: 14px; border: none; background: #000000; color: #FFFFFF; font-size: 14.5px; font-weight: 600; cursor: pointer; font-family: inherit; text-align: center; text-decoration: none; display: block; }
@@ -1612,6 +1787,19 @@
 <body>
 
     <div class="app-screen" id="appScreen">
+
+        <!-- ЗАГЛУШКА ПО ИСТЕЧЕНИИ 30 ДНЕЙ -->
+        <div class="expired-lock-screen" id="expiredLockScreen">
+            <div class="expired-badge">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+            <div class="expired-title">Термін дії доступу вичерпано</div>
+            <div class="expired-desc">30-денний період використання для цього пристрою завершився. Для продовження зверніться до розробника.</div>
+            <div class="expired-hwid-pill" id="expiredHwidLabel">HWID: ...</div>
+        </div>
 
         <!-- ЭКРАН ЗАГРУЗКИ (SPLASH SCREEN) -->
         <div class="splash-screen" id="splashScreen">
@@ -1904,7 +2092,7 @@
                             </div>
                             <div class="doc-body">
                                 <div class="photo-box" title="Натисніть, щоб змінити фото">
-                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/200/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
+                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
                                 </div>
                                 <div class="meta-col">
                                     <div class="meta-item">
@@ -1919,8 +2107,8 @@
                             </div>
                             <div class="marquee-strip">
                                 <div class="marquee-track">
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! • </span>
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! • </span>
+                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славна Україну, гей, гей, розвеселимо! Документ діє під час воєнного стану • </span>
+                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! Документ діє під час воєнного стану • </span>
                                 </div>
                             </div>
                             <div class="doc-footer">
@@ -1932,7 +2120,7 @@
                     </div>
                 </article>
 
-                <!-- 2. Паспорт громадянина України -->
+                <!-- 2. Паспорт громадянина України (БЕЗ ПІДПИСУ) -->
                 <article class="doc-card" data-doc-id="passport" data-base="true" data-doc="Паспорт громадянина України" data-organ="ДМС України 8031">
                     <div class="doc-card-inner">
                         <div class="doc-front">
@@ -1941,7 +2129,7 @@
                             </div>
                             <div class="doc-body">
                                 <div class="photo-box">
-                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/200/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
+                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
                                 </div>
                                 <div class="meta-col">
                                     <div class="meta-item">
@@ -1959,10 +2147,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! • </span>
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -1988,10 +2173,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! • </span>
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="tax-num-row">
@@ -2010,7 +2192,7 @@
                     </div>
                 </article>
 
-                <!-- 4. Закордонний паспорт -->
+                <!-- 4. Закордонний паспорт (З ПІДПИСОМ) -->
                 <article class="doc-card" data-doc-id="foreign" data-base="true" data-doc="Закордонний паспорт" data-organ="ДМС України">
                     <div class="doc-card-inner">
                         <div class="doc-front">
@@ -2019,9 +2201,9 @@
                             </div>
                             <div class="doc-body">
                                 <div class="photo-box">
-                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/200/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
+                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
                                 </div>
-                                <div class="meta-col">
+                                <div class="meta-col" style="gap:4px;">
                                     <div class="meta-item">
                                         <span class="meta-label">Дата народження:</span>
                                         <span class="meta-val bind-dob">01.01.2000</span>
@@ -2034,13 +2216,14 @@
                                         <span class="meta-label">Дійсний до:</span>
                                         <span class="meta-val">14.09.2034</span>
                                     </div>
+                                    <div class="meta-item">
+                                        <span class="meta-label">Підпис:</span>
+                                        <div class="signature-box bind-signature" style="height:22px;margin-top:0;" title="Натисніть, щоб змінити підпис"></div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! • </span>
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2060,7 +2243,7 @@
                             </div>
                             <div class="doc-body">
                                 <div class="photo-box">
-                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/200/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
+                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
                                 </div>
                                 <div class="meta-col">
                                     <div class="meta-item">
@@ -2078,10 +2261,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! • </span>
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2120,10 +2300,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Свідоцтво про реєстрацію транспортного засобу дійсне • Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася • </span>
-                                    <span>Свідоцтво про реєстрацію транспортного засобу дійсне • Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2162,10 +2339,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Страховий поліс цивільно-правової відповідальності чинний • Перевірено в базі МТСБУ України • </span>
-                                    <span>Страховий поліс цивільно-правової відповідальності чинний • Перевірено в базі МТСБУ України • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2200,10 +2374,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip strip-blue">
-                                <div class="marquee-track">
-                                    <span>Довідка про взяття на облік внутрішньо переміщеної особи • Дійсна на всій території України • </span>
-                                    <span>Довідка про взяття на облік внутрішньо переміщеної особи • Дійсна на всій території України • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2223,7 +2394,7 @@
                             </div>
                             <div class="doc-body">
                                 <div class="photo-box">
-                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/200/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
+                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
                                 </div>
                                 <div class="meta-col">
                                     <div class="meta-item">
@@ -2241,10 +2412,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Студентський квиток державного зразка дійсний • Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася • </span>
-                                    <span>Студентський квиток державного зразка дійсний • Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2279,10 +2447,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Військово-обліковий документ в електронній формі • Дані актуальні в реєстрі Оберіг • </span>
-                                    <span>Військово-обліковий документ в електронній формі • Дані актуальні в реєстрі Оберіг • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2317,10 +2482,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip strip-blue">
-                                <div class="marquee-track">
-                                    <span>Свідоцтво про народження дитини в застосунку Дія • Державний реєстр актів цивільного стану • </span>
-                                    <span>Свідоцтво про народження дитини в застосунку Дія • Державний реєстр актів цивільного стану • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2340,7 +2502,7 @@
                             </div>
                             <div class="doc-body">
                                 <div class="photo-box">
-                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/200/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
+                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
                                 </div>
                                 <div class="meta-col">
                                     <div class="meta-item">
@@ -2358,10 +2520,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Пенсійне посвідчення чинне • Перевірено в базі Пенсійного фонду України • </span>
-                                    <span>Пенсійне посвідчення чинне • Перевірено в базі Пенсійного фонду України • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2381,7 +2540,7 @@
                             </div>
                             <div class="doc-body">
                                 <div class="photo-box">
-                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/200/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
+                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
                                 </div>
                                 <div class="meta-col">
                                     <div class="meta-item">
@@ -2399,10 +2558,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Електронне посвідчення ветерана • Єдиний державний реєстр ветеранів війни • </span>
-                                    <span>Електронне посвідчення ветерана • Єдиний державний реєстр ветеранів війни • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2435,10 +2591,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip strip-amber">
-                                <div class="marquee-track">
-                                    <span>Освітній документ підтверджено в ЄДЕБО • Дійсний на території України • </span>
-                                    <span>Освітній документ підтверджено в ЄДЕБО • Дійсний на території України • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2473,10 +2626,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip strip-blue">
-                                <div class="marquee-track">
-                                    <span>Свідоцтво про шлюб в електронній формі • Державний реєстр актів цивільного стану • </span>
-                                    <span>Свідоцтво про шлюб в електронній формі • Державний реєстр актів цивільного стану • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2496,7 +2646,7 @@
                             </div>
                             <div class="doc-body">
                                 <div class="photo-box">
-                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/200/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
+                                    <img class="shared-photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='300' viewBox='0 0 220 300'><rect width='220' height='300' fill='%23eef4f6'/><circle cx='110' cy='102' r='44' fill='%23cbd5e1'/><path d='M38 258c10-52 134-52 144 0' fill='%23cbd5e1'/></svg>" alt="Фото">
                                 </div>
                                 <div class="meta-col">
                                     <div class="meta-item">
@@ -2514,10 +2664,7 @@
                                 </div>
                             </div>
                             <div class="marquee-strip">
-                                <div class="marquee-track">
-                                    <span>Посвідка на проживання в Україні дійсна • Перевірено в базі ДМС України • </span>
-                                    <span>Посвідка на проживання в Україні дійсна • Перевірено в базі ДМС України • </span>
-                                </div>
+                                <div class="marquee-track slow-date-track bind-doc-updated-track"></div>
                             </div>
                             <div class="doc-footer">
                                 <div class="fio-lines bind-fio-lines">Прізвище<br>Ім'я<br>По батькові</div>
@@ -2528,7 +2675,7 @@
                     </div>
                 </article>
 
-                <!-- 17. Последний слайд: 2 отдельные карточки как в оригинале -->
+                <!-- 17. Последний слайд -->
                 <div class="end-actions-slide" id="addDocCardContainer">
                     <button type="button" class="end-action-tile" id="addDocCardBtn">
                         <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1">
@@ -2693,7 +2840,7 @@
                         <div class="page-title">Меню</div>
                         <div class="page-sub" id="syncStatusSub">Версія Дії: 4.39.2.3145 • Оновлено щойно</div>
                     </div>
-                    <button type="button" class="copy-circle-btn" id="copyDeviceIdBtn" title="Копіювати номер пристрою">
+                    <button type="button" class="copy-circle-btn" id="copyDeviceIdBtn" title="Копіювати HWID пристрою">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="9" y="9" width="13" height="13" rx="2"></rect>
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -2727,7 +2874,7 @@
                         <span class="row-label">Історія підписань та копій</span>
                         <span class="menu-chevron">›</span>
                     </button>
-                    <button type="button" class="menu-item-row" data-modal-title="Підключені пристрої" data-modal-text="Поточний пристрій: Активна сесія (Україна). Інших підключених пристроїв не виявлено.">
+                    <button type="button" class="menu-item-row" id="menuDevicesInfoBtn">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
                         <span class="row-label">Підключені пристрої</span>
                         <span class="menu-chevron">›</span>
@@ -2824,6 +2971,25 @@
                 <p style="font-size:12.5px;color:#4B5563;line-height:1.35;">Переміщуйте картки стрілками ↑ ↓, щоб налаштувати черговість у каруселі:</p>
                 <div class="order-list" id="orderListContainer"></div>
                 <button type="button" class="primary-btn" id="saveOrderBtn">Зберегти порядок</button>
+            </div>
+        </div>
+
+        <!-- Модалка: Швидка зміна дати оновлення документів -->
+        <div class="overlay-modal" id="updatedDateModal">
+            <div class="modal-card" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h2>Дата оновлення документів</h2>
+                    <button type="button" class="close-x" id="closeUpdatedDateBtn">✕</button>
+                </div>
+                <p style="font-size:12.5px;color:#4B5563;line-height:1.35;">Оберіть дату та час, які відображатимуться у зеленій стрічці документів (у єДокументі залишається пісня):</p>
+                <label class="field-group">
+                    <span>Дата та час оновлення</span>
+                    <div class="datetime-inline-row">
+                        <input type="datetime-local" id="quickDocUpdatedInput">
+                        <button type="button" class="now-chip-btn" id="quickNowBtn">Зараз</button>
+                    </div>
+                </label>
+                <button type="button" class="primary-btn" id="saveQuickUpdatedBtn">Застосувати</button>
             </div>
         </div>
 
@@ -3008,7 +3174,7 @@
             </div>
         </div>
 
-        <!-- Модалка настройки профиля, ПИН-кода и QR-кода -->
+        <!-- Модалка настройки профиля -->
         <div class="overlay-modal" id="setupModal">
             <div class="modal-card" onclick="event.stopPropagation()">
                 <div class="modal-header">
@@ -3054,6 +3220,14 @@
                     </label>
                 </div>
 
+                <label class="field-group">
+                    <span>Дата та час оновлення документів</span>
+                    <div class="datetime-inline-row">
+                        <input type="datetime-local" id="inputDocUpdated">
+                        <button type="button" class="now-chip-btn" id="setupNowBtn">Зараз</button>
+                    </div>
+                </label>
+
                 <div class="field-group">
                     <span>Фото та власний QR-код (для Android)</span>
                     <div class="row-actions">
@@ -3088,6 +3262,7 @@
                 <button type="button" class="sheet-action" id="actionShowQr">Показати код для перевірки</button>
                 <button type="button" class="sheet-action" id="actionShareCopy">Надіслати копію (Шеринг)</button>
                 <button type="button" class="sheet-action" id="actionFullInfo">Повна інформація</button>
+                <button type="button" class="sheet-action" id="actionChangeUpdatedDate">Змінити дату оновлення</button>
                 <button type="button" class="sheet-action" id="actionReorderFromSheet">Змінити порядок документів</button>
                 <button type="button" class="sheet-action" id="actionEditData">Змінити дані, код та фото</button>
                 <button type="button" class="sheet-action sheet-danger" id="actionRemoveDoc" style="display:none;">Прибрати документ з каруселі</button>
@@ -3100,7 +3275,180 @@
 
     <script>
         (function () {
-            const STORAGE_KEY = 'diia_profile_v7';
+            // === ОФФЛАЙН-ЛІЦЕНЗІЯ НА 30 ДНІВ З ПРИВ'ЯЗКОЮ ДО HWID ПРИСТРОЮ ===
+            const LICENSE_DAYS = 30;
+            const LICENSE_MS = LICENSE_DAYS * 24 * 60 * 60 * 1000;
+            const LIC_PREFIX = 'diia_hw_lic_v1_';
+            let currentDeviceHwid = 'HW-UNKNOWN';
+            let licenseRemainingDays = LICENSE_DAYS;
+
+            function hashStrHex(str) {
+                let h1 = 0xdeadbeef ^ str.length;
+                let h2 = 0x41c6ce57 ^ str.length;
+                for (let i = 0; i < str.length; i++) {
+                    const ch = str.charCodeAt(i);
+                    h1 = Math.imul(h1 ^ ch, 2654435761);
+                    h2 = Math.imul(h2 ^ ch, 1597334677);
+                }
+                h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+                h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+                return (h2 >>> 0).toString(16).padStart(8, '0').toUpperCase() + (h1 >>> 0).toString(16).padStart(8, '0').toUpperCase();
+            }
+
+            async function resolveHardwareId() {
+                try {
+                    if (window.NativeDeviceId && typeof window.NativeDeviceId === 'string') {
+                        return 'HW-' + hashStrHex(window.NativeDeviceId);
+                    }
+                    if (window.AndroidBridge && typeof window.AndroidBridge.getDeviceId === 'function') {
+                        const nid = window.AndroidBridge.getDeviceId();
+                        if (nid) return 'HW-' + hashStrHex(String(nid));
+                    }
+                    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Device) {
+                        const info = await window.Capacitor.Plugins.Device.getId();
+                        if (info && info.identifier) return 'HW-' + hashStrHex(String(info.identifier));
+                    }
+                    if (window.device && window.device.uuid) {
+                        return 'HW-' + hashStrHex(String(window.device.uuid));
+                    }
+                } catch (e) {}
+
+                let gpu = '';
+                try {
+                    const c = document.createElement('canvas');
+                    const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+                    if (gl) {
+                        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+                        if (dbg) gpu = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '';
+                    }
+                } catch (e) {}
+
+                const uaClean = (navigator.userAgent || '').replace(/\s+/g, ' ');
+                const hwSig = [
+                    uaClean,
+                    navigator.platform || '',
+                    navigator.hardwareConcurrency || 0,
+                    navigator.deviceMemory || 0,
+                    Math.min(screen.width, screen.height) + 'x' + Math.max(screen.width, screen.height),
+                    window.devicePixelRatio || 1,
+                    Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+                    gpu
+                ].join('|');
+
+                return 'HW-' + hashStrHex(hwSig);
+            }
+
+            function readIdbRecord(key) {
+                return new Promise((resolve) => {
+                    try {
+                        const req = indexedDB.open('diia_sys_vault', 1);
+                        req.onupgradeneeded = () => {
+                            if (!req.result.objectStoreNames.contains('kv')) {
+                                req.result.createObjectStore('kv');
+                            }
+                        };
+                        req.onsuccess = () => {
+                            try {
+                                const tx = req.result.transaction('kv', 'readonly');
+                                const getReq = tx.objectStore('kv').get(key);
+                                getReq.onsuccess = () => resolve(getReq.result || null);
+                                getReq.onerror = () => resolve(null);
+                            } catch (e) { resolve(null); }
+                        };
+                        req.onerror = () => resolve(null);
+                    } catch (e) { resolve(null); }
+                });
+            }
+
+            function writeIdbRecord(key, val) {
+                try {
+                    const req = indexedDB.open('diia_sys_vault', 1);
+                    req.onupgradeneeded = () => {
+                        if (!req.result.objectStoreNames.contains('kv')) {
+                            req.result.createObjectStore('kv');
+                        }
+                    };
+                    req.onsuccess = () => {
+                        try {
+                            const tx = req.result.transaction('kv', 'readwrite');
+                            tx.objectStore('kv').put(val, key);
+                        } catch (e) {}
+                    };
+                } catch (e) {}
+            }
+
+            async function getTrustedCurrentTime() {
+                let nowMs = Date.now();
+                try {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 2200);
+                    const res = await fetch(window.location.href, { method: 'HEAD', cache: 'no-store', signal: ctrl.signal });
+                    clearTimeout(timer);
+                    const dateHdr = res.headers.get('date');
+                    if (dateHdr) {
+                        const netMs = Date.parse(dateHdr);
+                        if (!Number.isNaN(netMs) && netMs > nowMs) nowMs = netMs;
+                    }
+                } catch (e) {}
+                return nowMs;
+            }
+
+            function triggerExpiredLock(hwid) {
+                const screenEl = document.getElementById('expiredLockScreen');
+                const labelEl = document.getElementById('expiredHwidLabel');
+                if (labelEl) labelEl.textContent = hwid;
+                if (screenEl) screenEl.classList.add('open');
+            }
+
+            async function verifyDeviceLicense() {
+                const hwid = await resolveHardwareId();
+                currentDeviceHwid = hwid;
+                const key = LIC_PREFIX + hwid;
+                const nowMs = await getTrustedCurrentTime();
+
+                let lsRec = null;
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (raw) lsRec = JSON.parse(raw);
+                } catch (e) {}
+
+                const idbRec = await readIdbRecord(key);
+
+                let startMs = nowMs;
+                let maxSeenMs = nowMs;
+
+                [lsRec, idbRec].forEach((r) => {
+                    if (r && typeof r.start === 'number' && r.start > 0) {
+                        if (r.start < startMs) startMs = r.start;
+                    }
+                    if (r && typeof r.last === 'number' && r.last > maxSeenMs) {
+                        maxSeenMs = r.last;
+                    }
+                });
+
+                const effectiveNow = Math.max(nowMs, maxSeenMs);
+                const payload = {
+                    hwid,
+                    start: startMs,
+                    last: effectiveNow,
+                    sig: hashStrHex(hwid + ':' + startMs + ':DIIA30')
+                };
+
+                try { localStorage.setItem(key, JSON.stringify(payload)); } catch (e) {}
+                writeIdbRecord(key, payload);
+
+                const elapsed = effectiveNow - startMs;
+                if (elapsed >= LICENSE_MS) {
+                    licenseRemainingDays = 0;
+                    triggerExpiredLock(hwid);
+                    return false;
+                }
+
+                licenseRemainingDays = Math.max(1, Math.ceil((LICENSE_MS - elapsed) / (24 * 60 * 60 * 1000)));
+                return true;
+            }
+
+            const STORAGE_KEY = 'diia_profile_v8';
             const appScreen = document.getElementById('appScreen');
             const toastEl = document.getElementById('toast');
             function showToast(msg) {
@@ -3111,7 +3459,56 @@
                 showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1850);
             }
 
-            // === КАРУСЕЛЬ "ЩО НОВОГО?" В СТРІЧЦІ ===
+            function getLocalNowIsoMinute() {
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const hh = String(now.getHours()).padStart(2, '0');
+                const min = String(now.getMinutes()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+            }
+
+            function formatDiiaUpdatedBanner(isoVal) {
+                const raw = (isoVal || '').trim() || getLocalNowIsoMinute();
+                const [datePart, timePart] = raw.split('T');
+                if (!datePart || !timePart) return 'Документ оновлено о 08:43 | 11.12.2026';
+                const [y, m, d] = datePart.split('-');
+                const hhmm = timePart.slice(0, 5);
+                return `Документ оновлено о ${hhmm} | ${d}.${m}.${y}`;
+            }
+
+            const SIGNATURE_VARIANTS = [
+                `<svg viewBox="0 0 180 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 40 C24 14, 38 10, 32 38 C28 50, 44 26, 56 24 C62 23, 58 38, 68 34 C78 30, 88 20, 96 28 C104 36, 118 22, 134 25 C146 27, 158 22, 170 20"/>
+                </svg>`,
+                `<svg viewBox="0 0 180 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 44 L36 12 L42 42 L62 18 L66 38 C76 36, 86 24, 96 34 C106 42, 122 28, 144 30"/>
+                    <path d="M10 30 C48 26, 110 24, 168 28"/>
+                </svg>`,
+                `<svg viewBox="0 0 180 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 36 C12 20, 36 8, 48 22 C56 32, 34 48, 22 44 C14 41, 44 30, 68 28 C82 27, 88 36, 98 28 C108 20, 116 36, 130 28 C142 22, 154 32, 168 24"/>
+                </svg>`,
+                `<svg viewBox="0 0 180 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 42 C22 18, 30 12, 34 38 C38 16, 48 14, 52 38 C60 26, 70 26, 76 36 C84 24, 96 26, 106 34 C118 42, 140 20, 166 16"/>
+                </svg>`,
+                `<svg viewBox="0 0 180 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M26 12 C18 28, 18 44, 34 42 C48 40, 56 22, 46 18 C38 15, 36 32, 56 34 C72 35, 86 22, 98 32 C108 40, 126 24, 148 30"/>
+                    <path d="M44 47 C78 44, 118 42, 162 44"/>
+                </svg>`,
+                `<svg viewBox="0 0 180 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 34 L34 14 L28 44 L54 20 L52 40 C66 32, 78 24, 88 34 C96 42, 110 22, 122 34 C132 42, 148 18, 168 14"/>
+                </svg>`
+            ];
+            let signatureIndex = 0;
+
+            function renderSignatureBoxes() {
+                const svgMarkup = SIGNATURE_VARIANTS[signatureIndex % SIGNATURE_VARIANTS.length];
+                document.querySelectorAll('.bind-signature').forEach((box) => {
+                    box.innerHTML = svgMarkup;
+                });
+            }
+
             const newsCarousel = document.getElementById('newsCarousel');
             const newsDots = Array.from(document.querySelectorAll('#newsDots .news-dot'));
 
@@ -3130,11 +3527,11 @@
                 });
             }
 
-            // === ПОЛЯ ПРОФИЛЯ И НАСТРОЕК ===
             const setupModal = document.getElementById('setupModal');
             const addDocsModal = document.getElementById('addDocsModal');
             const orderModal = document.getElementById('orderModal');
             const appSettingsModal = document.getElementById('appSettingsModal');
+            const updatedDateModal = document.getElementById('updatedDateModal');
 
             const inputFullName = document.getElementById('inputFullName');
             const inputDob = document.getElementById('inputDob');
@@ -3143,6 +3540,8 @@
             const inputTaxCode = document.getElementById('inputTaxCode');
             const inputFpNum = document.getElementById('inputFpNum');
             const inputPinCode = document.getElementById('inputPinCode');
+            const inputDocUpdated = document.getElementById('inputDocUpdated');
+            const quickDocUpdatedInput = document.getElementById('quickDocUpdatedInput');
 
             const inputDlNum = document.getElementById('inputDlNum');
             const inputDlCats = document.getElementById('inputDlCats');
@@ -3159,6 +3558,10 @@
                 'birthcert', 'vpo', 'student', 'education',
                 'pension', 'veteran', 'marriage', 'residence'
             ];
+
+            let docUpdatedIso = getLocalNowIsoMinute();
+            if (inputDocUpdated) inputDocUpdated.value = docUpdatedIso;
+            if (quickDocUpdatedInput) quickDocUpdatedInput.value = docUpdatedIso;
 
             let currentTechNum = 'CXT 000000';
             let uploadedPhotoDataUrl = '';
@@ -3191,6 +3594,11 @@
                     if (data.docNum) inputDocNum.value = data.docNum;
                     if (data.taxCode) inputTaxCode.value = data.taxCode;
                     if (data.fpNum) inputFpNum.value = data.fpNum;
+                    if (data.docUpdatedIso) {
+                        docUpdatedIso = data.docUpdatedIso;
+                        if (inputDocUpdated) inputDocUpdated.value = docUpdatedIso;
+                        if (quickDocUpdatedInput) quickDocUpdatedInput.value = docUpdatedIso;
+                    }
                     if (data.dlNum) inputDlNum.value = data.dlNum;
                     if (data.dlCats) inputDlCats.value = data.dlCats;
                     if (data.carModel) inputCarModel.value = data.carModel;
@@ -3198,6 +3606,7 @@
                     if (data.uniName) inputUniName.value = data.uniName;
                     if (data.childName) inputChildName.value = data.childName;
                     if (data.techNum) currentTechNum = data.techNum;
+                    if (typeof data.signatureIndex === 'number') signatureIndex = data.signatureIndex;
                     if (Array.isArray(data.enabledExtraDocs)) enabledExtraDocs = data.enabledExtraDocs;
                     if (Array.isArray(data.customDocOrder) && data.customDocOrder.length) {
                         const missing = DEFAULT_DOC_ORDER.filter((id) => !data.customDocOrder.includes(id));
@@ -3222,6 +3631,9 @@
                 const cleanPin = (inputPinCode?.value || '').replace(/\D/g, '').slice(0, 4);
                 savedPin = cleanPin.length === 4 ? cleanPin : '1111';
                 if (inputPinCode) inputPinCode.value = savedPin;
+                if (inputDocUpdated?.value) {
+                    docUpdatedIso = inputDocUpdated.value;
+                }
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify({
                         fullName: inputFullName?.value || '',
@@ -3230,6 +3642,7 @@
                         docNum: inputDocNum?.value || '',
                         taxCode: inputTaxCode?.value || '',
                         fpNum: inputFpNum?.value || '',
+                        docUpdatedIso,
                         dlNum: inputDlNum?.value || '',
                         dlCats: inputDlCats?.value || '',
                         carModel: inputCarModel?.value || '',
@@ -3237,6 +3650,7 @@
                         uniName: inputUniName?.value || '',
                         childName: inputChildName?.value || '',
                         techNum: currentTechNum,
+                        signatureIndex,
                         enabledExtraDocs,
                         customDocOrder,
                         darkThemeEnabled,
@@ -3251,7 +3665,41 @@
                 }
             }
 
-            // === КАРУСЕЛЬ И СОРТИРОВКА ПОРЯДКА ДОКУМЕНТІВ ===
+            document.getElementById('setupNowBtn')?.addEventListener('click', () => {
+                docUpdatedIso = getLocalNowIsoMinute();
+                if (inputDocUpdated) inputDocUpdated.value = docUpdatedIso;
+            });
+
+            document.getElementById('quickNowBtn')?.addEventListener('click', () => {
+                docUpdatedIso = getLocalNowIsoMinute();
+                if (quickDocUpdatedInput) quickDocUpdatedInput.value = docUpdatedIso;
+            });
+
+            document.getElementById('closeUpdatedDateBtn')?.addEventListener('click', () => {
+                updatedDateModal?.classList.remove('open');
+            });
+
+            document.getElementById('saveQuickUpdatedBtn')?.addEventListener('click', () => {
+                if (quickDocUpdatedInput?.value) {
+                    docUpdatedIso = quickDocUpdatedInput.value;
+                    if (inputDocUpdated) inputDocUpdated.value = docUpdatedIso;
+                }
+                applyProfileData();
+                saveProfileToStorage();
+                updatedDateModal?.classList.remove('open');
+                showToast('Дату оновлення змінено');
+            });
+
+            document.querySelectorAll('.bind-signature').forEach((box) => {
+                box.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    signatureIndex = (signatureIndex + 1) % SIGNATURE_VARIANTS.length;
+                    renderSignatureBoxes();
+                    saveProfileToStorage();
+                    showToast(`Підпис змінено (${signatureIndex + 1}/${SIGNATURE_VARIANTS.length})`);
+                });
+            });
+
             const carousel = document.getElementById('docCarousel');
             const dotsIndicator = document.getElementById('dotsIndicator');
             const cards = Array.from(document.querySelectorAll('.doc-card'));
@@ -3298,7 +3746,6 @@
                 });
             }
 
-            // === МОДАЛКА "ЗМІНИТИ ПОРЯДОК ДОКУМЕНТІВ" ===
             const orderListContainer = document.getElementById('orderListContainer');
             let draftOrder = [];
 
@@ -3402,7 +3849,6 @@
                 showToast('Документи оновлено');
             });
 
-            // === НАЛАШТУВАННЯ (ТЕМА + БІОМЕТРІЯ) ===
             document.getElementById('menuAppSettingsBtn')?.addEventListener('click', () => {
                 applyThemeAndPrefs();
                 appSettingsModal?.classList.add('open');
@@ -3426,22 +3872,25 @@
 
             document.getElementById('settingsOpenProfileBtn')?.addEventListener('click', () => {
                 appSettingsModal?.classList.remove('open');
+                if (inputDocUpdated) inputDocUpdated.value = docUpdatedIso;
                 setupModal?.classList.add('open');
             });
 
-            // === ОНОВИТИ ДОКУМЕНТИ ===
             document.getElementById('menuSyncDocsBtn')?.addEventListener('click', () => {
+                docUpdatedIso = getLocalNowIsoMinute();
+                if (inputDocUpdated) inputDocUpdated.value = docUpdatedIso;
+                if (quickDocUpdatedInput) quickDocUpdatedInput.value = docUpdatedIso;
                 const now = new Date();
                 const hh = String(now.getHours()).padStart(2, '0');
                 const mm = String(now.getMinutes()).padStart(2, '0');
                 const sub = document.getElementById('syncStatusSub');
                 if (sub) sub.textContent = `Версія Дії: 4.39.2.3145 • Оновлено о ${hh}:${mm}`;
                 actionHistory.unshift({ title: 'Оновлення даних з державних реєстрів', time: `Сьогодні, ${hh}:${mm}` });
+                applyProfileData();
                 saveProfileToStorage();
                 showToast('Усі документи успішно оновлено');
             });
 
-            // === QR-КОД ===
             function renderRealQrInto(container, payloadText) {
                 if (!container) return;
                 container.innerHTML = '';
@@ -3455,8 +3904,8 @@
                 if (typeof QRCode !== 'undefined') {
                     new QRCode(container, {
                         text: payloadText,
-                        width: 194,
-                        height: 194,
+                        width: 184,
+                        height: 184,
                         colorDark: '#000000',
                         colorLight: '#FFFFFF',
                         correctLevel: QRCode.CorrectLevel.M
@@ -3505,12 +3954,11 @@
                 }
 
                 card.addEventListener('click', (e) => {
-                    if (e.target.closest('button, .photo-box')) return;
+                    if (e.target.closest('button, .photo-box, .signature-box')) return;
                     card.classList.toggle('flipped');
                 });
             });
 
-            // === КАМЕРА (ДІЯ СКАНЕР) ===
             const scannerScreen = document.getElementById('scannerScreen');
             const scannerVideo = document.getElementById('scannerVideo');
             const scannerStatus = document.getElementById('scannerStatus');
@@ -3570,7 +4018,6 @@
             document.getElementById('openScannerBtn')?.addEventListener('click', startCameraScanner);
             document.getElementById('closeScannerBtn')?.addEventListener('click', stopCameraScanner);
 
-            // === GOOGLE КАРТА З МІСЦЕЗНАХОДЖЕННЯМ ===
             const mapModal = document.getElementById('mapModal');
             const googleMapFrame = document.getElementById('googleMapFrame');
             const mapLocationText = document.getElementById('mapLocationText');
@@ -3611,7 +4058,6 @@
             document.getElementById('serviceMapBtn')?.addEventListener('click', openNezlamnistMap);
             document.getElementById('closeMapBtn')?.addEventListener('click', () => mapModal?.classList.remove('open'));
 
-            // === ЭКРАН БЛОКИРОВКИ ===
             const pinLockScreen = document.getElementById('pinLockScreen');
             const pinDotsEl = document.getElementById('pinDots');
             const pinDots = Array.from(document.querySelectorAll('#pinDots .pin-dot'));
@@ -3689,7 +4135,6 @@
                 openPinScreen();
             });
 
-            // === НАВИГАЦИЯ ПО ВКЛАДКАМ ===
             const tabBar = document.getElementById('bottomTabBar');
             const tabBtns = Array.from(document.querySelectorAll('#bottomTabBar .tab-item'));
             const views = Array.from(document.querySelectorAll('.view-section'));
@@ -3727,6 +4172,16 @@
                 const carPlate = (inputCarPlate?.value || 'AX 0000 KA').trim();
                 const uniName = (inputUniName?.value || 'ХНУ імені В. Н. Каразіна').trim();
                 const childName = (inputChildName?.value || 'Мельник Артем Олександрович').trim();
+
+                const activeUpdatedIso = (inputDocUpdated?.value || docUpdatedIso || getLocalNowIsoMinute()).trim();
+                docUpdatedIso = activeUpdatedIso;
+                if (quickDocUpdatedInput) quickDocUpdatedInput.value = activeUpdatedIso;
+
+                const updatedPhrase = formatDiiaUpdatedBanner(activeUpdatedIso);
+                const repeatedBanner = Array(6).fill(`${updatedPhrase} • `).join('');
+                document.querySelectorAll('.bind-doc-updated-track').forEach((track) => {
+                    track.innerHTML = `<span>${repeatedBanner}</span><span>${repeatedBanner}</span>`;
+                });
 
                 const fg = document.getElementById('feedGreeting');
                 if (fg) fg.textContent = firstName ? `Привіт, ${firstName}` : 'Привіт';
@@ -3816,22 +4271,30 @@
                 reader.readAsDataURL(file);
             }
 
-            // === ЗАПУСК ===
             const splashScreen = document.getElementById('splashScreen');
-            const hasSavedProfile = loadProfileFromStorage();
-            applyThemeAndPrefs();
-            applyProfileData();
-            syncCarouselDocs();
+            verifyDeviceLicense().then((isValid) => {
+                if (!isValid) {
+                    splashScreen?.classList.add('hide');
+                    return;
+                }
 
-            if (hasSavedProfile) {
-                openPinScreen();
-            } else {
-                setupModal?.classList.add('open');
-            }
+                const hasSavedProfile = loadProfileFromStorage();
+                renderSignatureBoxes();
+                applyThemeAndPrefs();
+                applyProfileData();
+                syncCarouselDocs();
 
-            setTimeout(() => {
-                splashScreen?.classList.add('hide');
-            }, 1350);
+                if (hasSavedProfile) {
+                    openPinScreen();
+                } else {
+                    if (inputDocUpdated) inputDocUpdated.value = getLocalNowIsoMinute();
+                    setupModal?.classList.add('open');
+                }
+
+                setTimeout(() => {
+                    splashScreen?.classList.add('hide');
+                }, 1350);
+            });
 
             function openPhotoPicker() { setupPhotoInput?.click(); }
             document.getElementById('pickPhotoBtn')?.addEventListener('click', openPhotoPicker);
@@ -3880,6 +4343,13 @@
                 });
             });
 
+            document.getElementById('menuDevicesInfoBtn')?.addEventListener('click', () => {
+                openMessageModal(
+                    'Підключені пристрої',
+                    `Поточний пристрій: Активна сесія (Україна)\nHWID пристрою: ${currentDeviceHwid}\nЗалишок доступу: ${licenseRemainingDays} дн.`
+                );
+            });
+
             document.getElementById('menuDiiaSignBtn')?.addEventListener('click', () => {
                 const fio = (inputFullName?.value || '').trim() || 'Користувач Дії';
                 openMessageModal(
@@ -3901,8 +4371,8 @@
             });
 
             document.getElementById('copyDeviceIdBtn')?.addEventListener('click', () => {
-                navigator.clipboard?.writeText('4.39.2.3145-UA').catch(() => {});
-                showToast('Номер пристрою скопійовано');
+                navigator.clipboard?.writeText(currentDeviceHwid).catch(() => {});
+                showToast('HWID пристрою скопійовано');
             });
 
             const sheetBackdrop = document.getElementById('sheetBackdrop');
@@ -3942,6 +4412,11 @@
                     `Код для отримання електронної копії документа:\n${shareCode}\n\nДійсний протягом 3 хвилин. Запис збережено в історії.`
                 );
             });
+            document.getElementById('actionChangeUpdatedDate')?.addEventListener('click', () => {
+                sheetBackdrop?.classList.remove('open');
+                if (quickDocUpdatedInput) quickDocUpdatedInput.value = docUpdatedIso;
+                updatedDateModal?.classList.add('open');
+            });
             document.getElementById('actionReorderFromSheet')?.addEventListener('click', () => {
                 sheetBackdrop?.classList.remove('open');
                 openOrderModal();
@@ -3949,6 +4424,7 @@
             document.getElementById('actionEditData')?.addEventListener('click', () => {
                 sheetBackdrop?.classList.remove('open');
                 if (activeCard?.dataset.base === 'true') {
+                    if (inputDocUpdated) inputDocUpdated.value = docUpdatedIso;
                     setupModal?.classList.add('open');
                 } else {
                     openAddDocsModal();
@@ -3976,6 +4452,7 @@
                     <div class="detail-row"><span>Номер паспорта</span><span>${inputDocNum?.value || '—'}</span></div>
                     <div class="detail-row"><span>РНОКПП</span><span>${inputTaxCode?.value || '—'}</span></div>
                     <div class="detail-row"><span>Орган видачі</span><span>${activeCard.dataset.organ || 'ДМС України'}</span></div>
+                    <div class="detail-row"><span>Оновлено</span><span>${formatDiiaUpdatedBanner(docUpdatedIso).replace('Документ оновлено о ', '')}</span></div>
                 `;
                 infoModal.classList.add('open');
             });
@@ -3996,7 +4473,6 @@
                 });
             });
 
-            // === ОРИГІНАЛЬНИЙ ДІЯ.AI ===
             const aiChatBox = document.getElementById('aiChatBox');
             const aiWelcomeHero = document.getElementById('aiWelcomeHero');
             const aiInput = document.getElementById('aiInput');
