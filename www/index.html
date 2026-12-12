@@ -46,7 +46,7 @@
             transition: background 0.3s ease, color 0.3s ease;
         }
 
-        /* === ЭКРАН ИСТЕЧЕНИЯ СРОКА ДЕЙСТВИЯ (7 ДНЕЙ + HWID) === */
+        /* === ЭКРАН ИСТЕЧЕНИЯ СРОКА ДЕЙСТВИЯ (2 ДНЯ + HWID) === */
         .expired-lock-screen {
             position: absolute;
             inset: 0;
@@ -1788,7 +1788,7 @@
 
     <div class="app-screen" id="appScreen">
 
-        <!-- ЗАГЛУШКА ПО ИСТЕЧЕНИИ 7 ДНЕЙ ИЛИ ПРИ СМЕНЕ УСТРОЙСТВА -->
+        <!-- ЗАГЛУШКА ПО ИСТЕЧЕНИИ 2 ДНЕЙ ИЛИ ПРИ СМЕНЕ УСТРОЙСТВА -->
         <div class="expired-lock-screen" id="expiredLockScreen">
             <div class="expired-badge">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1797,7 +1797,7 @@
                 </svg>
             </div>
             <div class="expired-title" id="expiredTitle">Термін дії доступу вичерпано</div>
-            <div class="expired-desc" id="expiredDesc">7-денний період використання для цього пристрою завершився. Доступ заблоковано.</div>
+            <div class="expired-desc" id="expiredDesc">2-денний період використання для цього пристрою завершився. Доступ заблоковано.</div>
             <div class="expired-hwid-pill" id="expiredHwidLabel">HWID: ...</div>
         </div>
 
@@ -3275,8 +3275,8 @@
 
     <script>
         (function () {
-            // === ОФФЛАЙН-ЛІЦЕНЗІЯ НА 7 ДНІВ З ЖОРСТКОЮ ПРИВ'ЯЗКОЮ ДО ОДНОГО ПРИСТРОЮ ===
-            const LICENSE_DAYS = 7;
+            // === ОФФЛАЙН-ЛІЦЕНЗІЯ НА 2 ДНІ З ЖОРСТКОЮ ПРИВ'ЯЗКОЮ ДО ОДНОГО ПРИСТРОЮ ===
+            const LICENSE_DAYS = 2;
             const LICENSE_MS = LICENSE_DAYS * 24 * 60 * 60 * 1000;
             const OWNER_BIND_KEY = 'diia_device_owner_lock_v2';
             const LIC_PREFIX = 'diia_hw_lic_v2_';
@@ -3423,7 +3423,7 @@
                     if (descEl) descEl.textContent = 'Ця копія вже активована на іншому телефоні. Повторна активація неможлива.';
                 } else {
                     if (titleEl) titleEl.textContent = 'Термін дії доступу вичерпано';
-                    if (descEl) descEl.textContent = '7-денний період використання для цього пристрою завершився. Доступ заблоковано.';
+                    if (descEl) descEl.textContent = '2-денний період використання для цього пристрою завершився. Доступ заблоковано.';
                 }
 
                 if (labelEl) labelEl.textContent = hwid;
