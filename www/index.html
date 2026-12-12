@@ -46,7 +46,7 @@
             transition: background 0.3s ease, color 0.3s ease;
         }
 
-        /* === ЭКРАН ИСТЕЧЕНИЯ СРОКА ДЕЙСТВИЯ (30 ДНЕЙ + HWID) === */
+        /* === ЭКРАН ИСТЕЧЕНИЯ СРОКА ДЕЙСТВИЯ (7 ДНЕЙ + HWID) === */
         .expired-lock-screen {
             position: absolute;
             inset: 0;
@@ -1788,7 +1788,7 @@
 
     <div class="app-screen" id="appScreen">
 
-        <!-- ЗАГЛУШКА ПО ИСТЕЧЕНИИ 30 ДНЕЙ -->
+        <!-- ЗАГЛУШКА ПО ИСТЕЧЕНИИ 7 ДНЕЙ ИЛИ ПРИ СМЕНЕ УСТРОЙСТВА -->
         <div class="expired-lock-screen" id="expiredLockScreen">
             <div class="expired-badge">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1796,8 +1796,8 @@
                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
             </div>
-            <div class="expired-title">Термін дії доступу вичерпано</div>
-            <div class="expired-desc">30-денний період використання для цього пристрою завершився. Для продовження зверніться до розробника.</div>
+            <div class="expired-title" id="expiredTitle">Термін дії доступу вичерпано</div>
+            <div class="expired-desc" id="expiredDesc">7-денний період використання для цього пристрою завершився. Доступ заблоковано.</div>
             <div class="expired-hwid-pill" id="expiredHwidLabel">HWID: ...</div>
         </div>
 
@@ -2108,7 +2108,7 @@
                             <div class="marquee-strip">
                                 <div class="marquee-track">
                                     <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славна Україну, гей, гей, розвеселимо! Документ діє під час воєнного стану • </span>
-                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славну Україну, гей, гей, розвеселимо! Документ діє під час воєнного стану • </span>
+                                    <span>Ой у лузі червона калина похилилася, Чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, А ми нашу славна Україну, гей, гей, розвеселимо! Документ діє під час воєнного стану • </span>
                                 </div>
                             </div>
                             <div class="doc-footer">
@@ -2120,7 +2120,7 @@
                     </div>
                 </article>
 
-                <!-- 2. Паспорт громадянина України (БЕЗ ПІДПИСУ) -->
+                <!-- 2. Паспорт громадянина України -->
                 <article class="doc-card" data-doc-id="passport" data-base="true" data-doc="Паспорт громадянина України" data-organ="ДМС України 8031">
                     <div class="doc-card-inner">
                         <div class="doc-front">
@@ -2192,7 +2192,7 @@
                     </div>
                 </article>
 
-                <!-- 4. Закордонний паспорт (З ПІДПИСОМ) -->
+                <!-- 4. Закордонний паспорт -->
                 <article class="doc-card" data-doc-id="foreign" data-base="true" data-doc="Закордонний паспорт" data-organ="ДМС України">
                     <div class="doc-card-inner">
                         <div class="doc-front">
@@ -3275,10 +3275,11 @@
 
     <script>
         (function () {
-            // === ОФФЛАЙН-ЛІЦЕНЗІЯ НА 30 ДНІВ З ПРИВ'ЯЗКОЮ ДО HWID ПРИСТРОЮ ===
-            const LICENSE_DAYS = 30;
+            // === ОФФЛАЙН-ЛІЦЕНЗІЯ НА 7 ДНІВ З ЖОРСТКОЮ ПРИВ'ЯЗКОЮ ДО ОДНОГО ПРИСТРОЮ ===
+            const LICENSE_DAYS = 7;
             const LICENSE_MS = LICENSE_DAYS * 24 * 60 * 60 * 1000;
-            const LIC_PREFIX = 'diia_hw_lic_v1_';
+            const OWNER_BIND_KEY = 'diia_device_owner_lock_v2';
+            const LIC_PREFIX = 'diia_hw_lic_v2_';
             let currentDeviceHwid = 'HW-UNKNOWN';
             let licenseRemainingDays = LICENSE_DAYS;
 
@@ -3299,6 +3300,9 @@
                 try {
                     if (window.NativeDeviceId && typeof window.NativeDeviceId === 'string') {
                         return 'HW-' + hashStrHex(window.NativeDeviceId);
+                    }
+                    if (window.webkit && window.webkit.messageHandlers && window.NativeVendorId) {
+                        return 'HW-' + hashStrHex(String(window.NativeVendorId));
                     }
                     if (window.AndroidBridge && typeof window.AndroidBridge.getDeviceId === 'function') {
                         const nid = window.AndroidBridge.getDeviceId();
@@ -3323,16 +3327,31 @@
                     }
                 } catch (e) {}
 
+                let canvasFp = '';
+                try {
+                    const c2 = document.createElement('canvas');
+                    c2.width = 200;
+                    c2.height = 40;
+                    const ctx = c2.getContext('2d');
+                    ctx.textBaseline = 'top';
+                    ctx.font = '14px Arial';
+                    ctx.fillStyle = '#111827';
+                    ctx.fillText('DiiaDeviceBind_v2', 4, 4);
+                    canvasFp = hashStrHex(c2.toDataURL());
+                } catch (e) {}
+
                 const uaClean = (navigator.userAgent || '').replace(/\s+/g, ' ');
                 const hwSig = [
                     uaClean,
                     navigator.platform || '',
                     navigator.hardwareConcurrency || 0,
                     navigator.deviceMemory || 0,
+                    navigator.maxTouchPoints || 0,
                     Math.min(screen.width, screen.height) + 'x' + Math.max(screen.width, screen.height),
                     window.devicePixelRatio || 1,
                     Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-                    gpu
+                    gpu,
+                    canvasFp
                 ].join('|');
 
                 return 'HW-' + hashStrHex(hwSig);
@@ -3341,7 +3360,7 @@
             function readIdbRecord(key) {
                 return new Promise((resolve) => {
                     try {
-                        const req = indexedDB.open('diia_sys_vault', 1);
+                        const req = indexedDB.open('diia_sys_vault', 2);
                         req.onupgradeneeded = () => {
                             if (!req.result.objectStoreNames.contains('kv')) {
                                 req.result.createObjectStore('kv');
@@ -3362,7 +3381,7 @@
 
             function writeIdbRecord(key, val) {
                 try {
-                    const req = indexedDB.open('diia_sys_vault', 1);
+                    const req = indexedDB.open('diia_sys_vault', 2);
                     req.onupgradeneeded = () => {
                         if (!req.result.objectStoreNames.contains('kv')) {
                             req.result.createObjectStore('kv');
@@ -3393,25 +3412,53 @@
                 return nowMs;
             }
 
-            function triggerExpiredLock(hwid) {
+            function triggerExpiredLock(hwid, reason) {
                 const screenEl = document.getElementById('expiredLockScreen');
+                const titleEl = document.getElementById('expiredTitle');
+                const descEl = document.getElementById('expiredDesc');
                 const labelEl = document.getElementById('expiredHwidLabel');
+
+                if (reason === 'DEVICE_MISMATCH') {
+                    if (titleEl) titleEl.textContent = 'Пристрій не підтверджено';
+                    if (descEl) descEl.textContent = 'Ця копія вже активована на іншому телефоні. Повторна активація неможлива.';
+                } else {
+                    if (titleEl) titleEl.textContent = 'Термін дії доступу вичерпано';
+                    if (descEl) descEl.textContent = '7-денний період використання для цього пристрою завершився. Доступ заблоковано.';
+                }
+
                 if (labelEl) labelEl.textContent = hwid;
                 if (screenEl) screenEl.classList.add('open');
+
+                document.querySelectorAll('.view-section, .tab-bar, .pin-lock-screen').forEach((el) => el.remove());
             }
 
             async function verifyDeviceLicense() {
                 const hwid = await resolveHardwareId();
                 currentDeviceHwid = hwid;
-                const key = LIC_PREFIX + hwid;
                 const nowMs = await getTrustedCurrentTime();
 
+                let boundOwner = null;
+                try {
+                    boundOwner = localStorage.getItem(OWNER_BIND_KEY);
+                } catch (e) {}
+                const idbOwner = await readIdbRecord(OWNER_BIND_KEY);
+                const registeredHwid = boundOwner || idbOwner;
+
+                if (registeredHwid && registeredHwid !== hwid) {
+                    licenseRemainingDays = 0;
+                    triggerExpiredLock(hwid, 'DEVICE_MISMATCH');
+                    return false;
+                }
+
+                try { localStorage.setItem(OWNER_BIND_KEY, hwid); } catch (e) {}
+                writeIdbRecord(OWNER_BIND_KEY, hwid);
+
+                const key = LIC_PREFIX + hwid;
                 let lsRec = null;
                 try {
                     const raw = localStorage.getItem(key);
                     if (raw) lsRec = JSON.parse(raw);
                 } catch (e) {}
-
                 const idbRec = await readIdbRecord(key);
 
                 let startMs = nowMs;
@@ -3426,12 +3473,17 @@
                     }
                 });
 
+                if (lsRec && lsRec.sig && lsRec.sig !== hashStrHex(hwid + ':' + lsRec.start + ':DIIA7')) {
+                    triggerExpiredLock(hwid, 'EXPIRED');
+                    return false;
+                }
+
                 const effectiveNow = Math.max(nowMs, maxSeenMs);
                 const payload = {
                     hwid,
                     start: startMs,
                     last: effectiveNow,
-                    sig: hashStrHex(hwid + ':' + startMs + ':DIIA30')
+                    sig: hashStrHex(hwid + ':' + startMs + ':DIIA7')
                 };
 
                 try { localStorage.setItem(key, JSON.stringify(payload)); } catch (e) {}
@@ -3440,7 +3492,7 @@
                 const elapsed = effectiveNow - startMs;
                 if (elapsed >= LICENSE_MS) {
                     licenseRemainingDays = 0;
-                    triggerExpiredLock(hwid);
+                    triggerExpiredLock(hwid, 'EXPIRED');
                     return false;
                 }
 
